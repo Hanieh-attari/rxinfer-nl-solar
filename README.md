@@ -17,14 +17,14 @@ Can a very simple Bayesian state-space model forecast tomorrow's Dutch solar ene
 ## Model
 Hidden state `x_t` = true solar level, observation `y_t` = measured daily energy:
 
-    x_t ~ Normal(x_{t-1}, q)     # level drifts slowly (random walk)
-    y_t ~ Normal(x_t, r)         # daily weather noise around the level
+    x_t ~ Normal(x_{t-1}, q_drift)     # level drifts slowly (random walk)
+    y_t ~ Normal(x_t, r_noise)         # daily weather noise around the level
 
-- **Choosing q and r:** grid search on January–March only, picking the pair with the lowest Bethe free
-  energy (for this linear-Gaussian model, exactly the negative log marginal likelihood). Result: q = 10, r = 178 GWh².
+- **Choosing q_drift and r_noise:** grid search on January–March only, picking the pair with the lowest Bethe free
+  energy (for this linear-Gaussian model, exactly the negative log marginal likelihood). Result: q_drift = 10, r_noise = 178 GWh².
 - **Filtering:** RxInfer online inference (`@autoupdates`): each day's posterior becomes the next day's prior,
   so every forecast uses only past data.
-- **Forecast for day t+1:** mean = filtered mean of `x_t`; variance = filtered variance + q + r.
+- **Forecast for day t+1:** mean = filtered mean of `x_t`; variance = filtered variance + q_drift + r_noise.
 - **Baseline:** persistence, tomorrow = today.
 
 ## Results (test period April–December 2024, 275 days)
@@ -42,7 +42,7 @@ day-to-day variation are small.
 ![Forecast errors](figures/forecast_errors.png)
 
 ## What I would try next
-- Let the noise scale with the level (e.g. model log-output, or learn `r` online with a Gamma prior on its precision).
+- Let the noise scale with the level (e.g. model log-output, or learn `r_noise` online with a Gamma prior on its precision).
 - Add yearly seasonality (expected clear-sky output by day of year) as a known input.
 - Add weather forecasts (cloud cover, irradiance, e.g. from KNMI) as inputs — the largest errors are weather-driven days.
 - Go to hourly data with a daily cycle, closer to real energy-management use.
